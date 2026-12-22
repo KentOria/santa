@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サンタさんへの手紙</title>
+<meta name="theme-color" content="#2b1a10">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--W:min(100vw,470px);--u:calc(var(--W)/1130);--ink:#2b2a33}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#2b1a10;color:var(--ink);font:600 18px/1.5 "Klee One","Hiragino Mincho ProN","Yu Mincho",serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit;border:0;border-radius:0;background:none;padding:0;margin:0}
+#desk{position:relative;width:var(--W);height:max(calc(var(--u)*2265),100svh);margin:0 auto;overflow:hidden}
+#desk>img{position:absolute;left:calc(var(--u)*-114);top:0;width:calc(var(--u)*1358);max-width:none;display:block}
+@media(min-width:471px){#desk{-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000)}}
+/* 便箋の、飾りの内側 */
+form{position:absolute;left:calc(var(--u)*206);width:calc(var(--u)*718);top:calc(var(--u)*535);height:calc(var(--u)*1035);display:flex;flex-direction:column}
+/* 紙に押しこんだ名札。触ると灯りがともる */
+#names{flex:none;display:grid;gap:9px}
+#names input,#letter{border-radius:6px;background-color:#fffaedb8;box-shadow:inset 0 2px 4px #5e422a80,inset 0 0 0 1px #8f867a99,0 1px 0 #fffdf6;transition:box-shadow .25s,background-color .25s}
+#names input{height:44px;width:100%;padding:0 9px;font-size:18px;outline:0}
+#names input:focus,#letter:focus-within{background-color:#fffdf5;box-shadow:inset 0 1px 2px #5e422a55,inset 0 0 0 1.5px #a8322b,0 0 13px 3px #ffc56bcc}
+::placeholder{color:#8c2a26;opacity:.85}
+#names input:placeholder-shown{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c2a26' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 20l1.2-5L16.5 3.7a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9 18.8zM14.5 5.7l3.8 3.8M5.2 15L9 18.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px 50%;background-size:17px;padding-left:35px}
+#names #insta{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c2a26' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='3.8'/%3E%3Cpath d='M15.8 8.4v4.8c0 3.6 5 3 5-1.2a8.8 8.8 0 1 0-3.6 7.1'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px 50%;background-size:17px;padding-left:35px}
+#names input.next{animation:lamp 2.8s ease-in-out infinite}
+@keyframes lamp{50%{box-shadow:inset 0 2px 4px #5e422a66,inset 0 0 0 1px #a8322b99,0 0 11px 2px #ffc56b99}}
+#letter{flex:1;display:flex;margin-top:13px;padding:3px 9px 6px;position:relative}
+#body{flex:1;resize:none;outline:0;width:100%;font-size:18px;line-height:34px;padding:0 1px;background:linear-gradient(#0000 33px,#9d7a5a99 33px) 0 0/100% 34px local;scrollbar-width:none}
+#body:placeholder-shown{padding-left:26px}
+#letter:has(:placeholder-shown)::before{content:"";position:absolute;left:10px;top:12px;width:17px;height:17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c2a26' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 20l1.2-5L16.5 3.7a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L9 18.8zM14.5 5.7l3.8 3.8M5.2 15L9 18.8'/%3E%3C/svg%3E") 0 0/100%;pointer-events:none}
+input,textarea{caret-color:#a8322b}
+#names::-webkit-scrollbar,#body::-webkit-scrollbar{display:none}
+/* 封蝋。これが送るボタン */
+#seal{position:absolute;left:50%;top:calc(var(--u)*1792);width:calc(var(--u)*380);translate:-46% 0;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*5) #2a120899);transition:filter .5s,transform .12s}
+#seal img{display:block;width:100%}
+#seal::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(#ffcf7a99,#ff9d3a33 45%,#0000 68%);opacity:0;z-index:-1;transition:opacity .8s}
+.ready #seal::before{animation:warm 2.6s ease-in-out infinite}
+@keyframes warm{0%,100%{opacity:.35}50%{opacity:1}}
+#seal:active{transform:scale(.95)}
+#seal:focus-visible{outline:2px solid #ffd98a;outline-offset:6px;border-radius:50%}
+#msg{position:absolute;left:12%;right:12%;top:calc(var(--u)*2135);text-align:center;color:#f7e6cd;font-size:16px;margin:0}
+/* 封をした手紙 */
+#done{position:fixed;inset:0;background:#20140d;overflow:hidden;opacity:0}
+#done img{position:absolute;left:50%;top:50%;height:max(100%,calc(100vw*1.333));width:auto;max-width:none;translate:-49% -50%;transform-origin:49% 50%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.ready #seal::before{opacity:.8}}
+</style>
+</head>
+<body>
+<main id="desk">
+  <img src="letter.webp" alt="">
+  <form id="f" novalidate>
+    <div id="names"><input id="name" class="next" placeholder="おなまえ" aria-label="お名前" maxlength="60" autocomplete="name" enterkeyhint="next">
+    <input id="insta" placeholder="インスタ" aria-label="インスタのアカウント名" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
+    <div id="letter"><textarea id="body" maxlength="1000" placeholder="サンタさんへの手紙" aria-label="サンタさんへの手紙"></textarea></div>
+  </form>
+  <button id="seal" type="submit" form="f" aria-label="手紙を送る"><img src="seal.webp" alt=""></button>
+  <p id="msg" role="alert"></p>
+</main>
+<div id="done" hidden tabindex="-1"><img src="sealed.webp" alt="封をした手紙"><p class="sr" role="status" id="say"></p></div>
+<script>
+{
+const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSfEZGbH5BflVYw6tC-P2sAwsJGJ9TnOZuos-4cLJ4Q771bVTA/formResponse',ids:{body:'entry.1055466102',name:'entry.1253186853',insta:'entry.2128757294',people:'entry.1153301889',from:'entry.157477021'}};
+const LIVE=location.hostname.endsWith('github.io');
+const CREW={puster:'PUSTER',kentoria:'KENT ORIA',innerlux:'INNER LUX',omen:'ØMEN',yuxi:'YUXI',mugen:'∞',kunpei:'KUNPEI',bigbaby:'BigBaBy'};
+const $=i=>document.getElementById(i),F=['name','insta','body'],B=$('body'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const val=i=>$(i).value.trim(),handle=()=>val('insta').replace(/^.*instagram\.com\//i,'').replace(/[?\/].*$/,'').replace(/^[@＠]+/,'');
+const wait=t=>new Promise(r=>setTimeout(r,still?0:t));
+const empty=()=>F.find(i=>!(i==='insta'?handle():val(i)));
+// 次に書く名札に灯りがともる。全部そろうと封蝋が光る
+function tidy(){const e=empty();['name','insta'].forEach(i=>$(i).classList.toggle('next',i===e));document.body.classList.toggle('ready',!e)}
+const save=()=>{try{localStorage.setItem('tegami4',JSON.stringify(F.map(i=>$(i).value)))}catch{}};
+try{(JSON.parse(localStorage.getItem('tegami4'))||[]).forEach((v,i)=>$(F[i]).value=v)}catch{}
+tidy();
+$('f').addEventListener('input',()=>{$('msg').textContent='';tidy();save()});
+$('insta').addEventListener('blur',()=>{$('insta').value=handle();save()});
+$('names').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();$(e.target.id==='name'?'insta':'body').focus()});
+let ac;function thud(){navigator.vibrate?.(35);try{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.22);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g).connect(ac.destination);o.start();o.stop(t+.25)}catch{}}
+async function send(){if(!LIVE)return;const v={body:B.value,name:val('name'),insta:'@'+handle(),people:'1人',from:CREW[location.hash.slice(1).toLowerCase()]||''},b=new URLSearchParams();for(const k in v)if(v[k])b.append(FORM.ids[k],v[k]);
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{await fetch(FORM.url,{method:'POST',mode:'no-cors',body:b,signal:c.signal})}finally{clearTimeout(t)}}
+let busy=false;
+$('f').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
+  const e0=empty(),miss=e0&&$(e0);
+  if(miss){$('seal').animate({transform:['none','translateX(-7px)','translateX(6px)','translateX(-3px)','none']},still?1:320);miss.focus();return}
+  busy=true;document.activeElement?.blur();thud();
+  $('seal').animate({transform:['scale(1.12)','scale(.9)','scale(1)']},{duration:still?1:360,easing:'ease-out'});
+  const ok=await Promise.all([send().then(()=>1,()=>0),wait(420)]);
+  if(!ok[0]){$('msg').textContent='送れませんでした。もう一度押してください';busy=false;return}
+  const d=$('done');d.hidden=false;
+  d.animate({opacity:[0,1]},{duration:still?1:900,fill:'forwards'});
+  d.firstElementChild.animate({transform:['scale(2.1)','scale(1)']},{duration:still?1:2600,easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'});
+  $('say').textContent='手紙を送りました';d.focus({preventScroll:true});try{localStorage.removeItem('tegami4')}catch{}
+  if(!LIVE)d.onclick=()=>location.reload();
+});
+}
+</script>
+</body>
+</html>

@@ -278,13 +278,14 @@ let sq;function squish(){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sample
 async function press(){
   await Promise.all(frames().map(i=>i.decode().catch(()=>{})));
   const c=$('close'),b=$('push');show(b,1);let f=0,mode=still?'wait':'pour',down=false,t0=0,last=0,full=0,zoom=0;if(!still)snd(()=>noise(0,1.0,700,.16));
-  const dn=e=>{e?.preventDefault?.();if(mode==='pour'){f=Math.max(f,A0-.01);return}snd(()=>{sq??=squish()});down=true;if(mode==='wait')mode='fall'},up=()=>{down=false};
+  const dn=e=>{e?.preventDefault?.();if(mode==='pour'){f=Math.max(f,A0-.01);return}snd(()=>{sq??=squish()});down=true;if(mode==='wait')mode='fall'},up=()=>{down=false;rel=performance.now()};let rel=0;
   b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch{}dn(e)};b.onpointerup=b.onpointercancel=up;b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)dn()}};b.onkeyup=up;b.focus({preventScroll:true});if(still)f=A0;
   await new Promise(res=>{const tick=n=>{const dt=last?Math.min(.05,(n-last)/1000):0;last=n;let v=0;
     if(mode==='pour'){f+=dt*(f<10?11:19);if(f>=A0){f=A0;mode='wait';t0=n}}
     if(mode==='wait'&&!still)f=A0+1.05-1.05*Math.cos((n-t0)/620);
     if(mode==='fall'){f+=dt*26;if(f>=HOVER){f=HOVER;mode='push';snd(()=>tone(0,190,90,.07,.25));navigator.vibrate?.(12)}}
-    if(mode==='push'&&(down||still)){const p=(f-HOVER)/(END-HOVER);v=1.35-1.05*p;f=Math.min(END,f+dt*v*17);if(f>=END&&!full){full=n;navigator.vibrate?.(35);snd(()=>tone(0,120,42,.26,.7))}}
+    if(mode==='wait'&&!still&&n-t0>9000)mode='fall';   // 触らない人の分は、ゆっくり自分で下りる
+    if(mode==='push'&&(down||still||n-rel>420)){const p=(f-HOVER)/(END-HOVER);v=1.35-1.05*p;f=Math.min(END,f+dt*v*17);if(f>=END&&!full){full=n;navigator.vibrate?.(35);snd(()=>tone(0,120,42,.26,.7))}}
     if(mode==='push'&&full&&(!down||n-full>650)&&n-full>160){mode='lift';f=LIFT;full=0;snd(()=>tone(0,260,520,.09,.12))}
     if(mode==='lift'){f+=dt*(9+(f-LIFT)*2.4);if(f>=DONE){f=DONE;mode='done';t0=n}}
     const z=mode==='push'?(f-HOVER)/(END-HOVER):0;zoom+=((mode==='done'?.05:z*.075)-zoom)*Math.min(1,dt*5);c.style.transform=`translateX(-50%) scale(${1+(still?0:zoom)})`;

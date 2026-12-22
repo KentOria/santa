@@ -69,7 +69,7 @@ input,textarea{caret-color:#a8322b}
 #card button:focus-visible{outline:2px solid #a8322b;outline-offset:1px}
 #msg{position:absolute;left:12%;right:12%;top:calc(var(--u)*2178);text-align:center;color:#f7e6cd;font-size:16px;margin:0}
 /* 畳んで、封をして、飛んでいく */
-#stage{position:fixed;inset:0;overflow:hidden;outline:0;touch-action:manipulation}
+#stage{position:fixed;inset:0;overflow:hidden;outline:0;touch-action:none;overscroll-behavior:none;box-shadow:0 0 0 200vmax #120b14}
 #desk3,#sky2,#night{position:absolute;inset:0;width:100%;height:100%}
 #night{background:radial-gradient(90% 60% at 50% 34%,#2a2740,#0000),linear-gradient(#080c1e,#182040 55%,#3d4775);opacity:0}
 .night #night{opacity:1}
@@ -97,23 +97,24 @@ input,textarea{caret-color:#a8322b}
   <div id="ink"><h1 class="sr">12.24 音返し</h1>
   <form id="f" novalidate>
     <div id="names"><input id="name" class="next" placeholder="おなまえ" aria-label="お名前" maxlength="60" autocomplete="name" enterkeyhint="next">
-    <input id="insta" placeholder="インスタ" aria-label="インスタのアカウント名" maxlength="60" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="may"><p id="may"><img src="i_may.webp" alt="サンタさんから招待状が届くかも!?"></p></div>
+    <input id="insta" placeholder="インスタ" aria-label="インスタのアカウント名" maxlength="60" autocomplete="off" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="may"><p id="may"><img src="i_may.webp" alt="サンタさんから招待状が届くかも!?"></p></div>
     <div id="letter"><textarea id="body" maxlength="1000" placeholder="サンタさんへの手紙" aria-label="サンタさんへの手紙"></textarea></div>
   </form></div>
   <button id="wax" type="submit" form="f" aria-label="手紙に封をする"><img src="i_spoon.webp" alt=""></button>
   <p id="msg" role="alert"></p>
 </main>
-<dialog id="ask" aria-labelledby="q"><div id="dim"></div><canvas id="sky" aria-hidden="true"></canvas><div id="card"><h2 class="sr" id="q">サンタさんに送る手紙、間違いない？</h2><button id="fixn" class="fix" type="button"></button><button id="fixi" class="fix" type="button"></button><div id="read" tabindex="0"></div><button id="fixb" class="fix" type="button" aria-label="手紙を直す"></button><button id="yet" type="button" aria-label="直す"></button><button id="go" type="button" aria-label="送る"></button></div></dialog>
+<dialog id="ask" tabindex="-1" aria-labelledby="q"><div id="dim"></div><canvas id="sky" aria-hidden="true"></canvas><div id="card"><h2 class="sr" id="q">サンタさんに送る手紙、間違いない？</h2><button id="fixn" class="fix" type="button"></button><button id="fixi" class="fix" type="button"></button><div id="read" tabindex="0"></div><button id="fixb" class="fix" type="button" aria-label="手紙を直す"></button><button id="yet" type="button" aria-label="直す"></button><button id="go" type="button" aria-label="送る"></button></div></dialog>
 <div id="stage" hidden tabindex="-1"><div id="night"><img id="moon" src="i_redmoon.webp" alt=""></div><div id="santa"><div id="sw"><img id="sd" src="i_santa_d.webp" alt=""><img id="sf" src="i_santa_f.webp" alt=""><img id="sl" src="i_santa_l.webp" alt=""><img id="sh" src="i_santa_h.webp" alt=""></div><p id="got" aria-hidden="true">お手紙受け取ったよ</p></div><canvas id="desk3" aria-hidden="true"></canvas><canvas id="sky2" aria-hidden="true"></canvas><canvas id="close" aria-hidden="true"></canvas><button id="push" type="button" aria-label="印を押して封をする" hidden></button><p class="sr" role="status" id="say"></p></div>
 <script>
 {
 const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSfEZGbH5BflVYw6tC-P2sAwsJGJ9TnOZuos-4cLJ4Q771bVTA/formResponse',ids:{body:'entry.1055466102',name:'entry.1253186853',insta:'entry.2128757294',people:'entry.1153301889',from:'entry.157477021'}};
 const LIVE=location.hostname.endsWith('github.io');
 const CREW={puster:'PUSTER',kentoria:'KENT ORIA',innerlux:'INNER LUX',omen:'ØMEN',yuxi:'YUXI',mugen:'∞',kunpei:'KUNPEI',bigbaby:'BigBaBy'};
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,q){this.moveTo(x+q,y);this.arcTo(x+w,y,x+w,y+h,q);this.arcTo(x+w,y+h,x,y+h,q);this.arcTo(x,y+h,x,y,q);this.arcTo(x,y,x+w,y,q);this.closePath()};
 const $=i=>document.getElementById(i),F=['name','insta','body'],B=$('body'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const val=i=>$(i).value.trim(),handle=()=>val('insta').replace(/^.*instagram\.com\//i,'').replace(/[?\/].*$/,'').replace(/^[@＠]+/,'');
+const val=i=>$(i).value.trim(),handle=()=>val('insta').normalize('NFKC').replace(/^.*instagram\.com\//i,'').replace(/[?\/#].*$/,'').replace(/^@+/,'').replace(/\s/g,'').toLowerCase();
 const wait=t=>new Promise(r=>setTimeout(r,still?0:t));
-const empty=()=>F.find(i=>!(i==='insta'?handle():val(i)));
+const empty=()=>F.find(i=>i==='insta'?!/^[a-z0-9._]{1,30}$/.test(handle()):!val(i));
 // 次に書く名札に灯りがともる。全部そろうと封蝋が光る
 function tidy(){const e=empty();['name','insta'].forEach(i=>$(i).classList.toggle('next',i===e));document.body.classList.toggle('ready',!e)}
 const save=()=>{try{localStorage.setItem('tegami4',JSON.stringify(F.map(i=>$(i).value)))}catch{}};
@@ -127,7 +128,7 @@ function noise(t,len,f,v){const b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleR
 function tone(t,f0,f1,len,v){const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+len);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+len);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+len)}
 const thud=()=>{navigator.vibrate?.(35);snd(()=>{tone(0,140,45,.24,.7);noise(0,.1,800,.6)})};
 async function send(){if(!LIVE)return;const v={body:B.value,name:val('name'),insta:'@'+handle(),people:'1人',from:CREW[location.hash.slice(1).toLowerCase()]||''},b=new URLSearchParams();for(const k in v)if(v[k])b.append(FORM.ids[k],v[k]);
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{await fetch(FORM.url,{method:'POST',mode:'no-cors',body:b,signal:c.signal})}finally{clearTimeout(t)}}
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{await fetch(FORM.url,{method:'POST',mode:'no-cors',keepalive:true,body:b,signal:c.signal})}finally{clearTimeout(t)}}
 let busy=false;
 const pic=n=>{const i=new Image();i.src='i_'+n+'.webp';return i},P={};['owl_wing','owl_body','ask4','sheet2','back','desk','env_back','env_front','env_flap','env_flapin','mark','may'].forEach(n=>P[n]=pic(n));
 const seq=(c,n)=>[...Array(n).keys()].map(i=>c+String(i).padStart(2,'0')),FR=[...seq('e',11),...seq('g',4),...seq('a',6),...seq('b',18),...seq('c',8),'d00'];
@@ -140,7 +141,11 @@ const show=(e,on)=>{e.hidden=!on};
 // 時計。画面に触れると次の場面まで飛ぶ
 function clock(beats,draw){return new Promise(res=>{let t=0,last=0,jump=0;const st=$('stage'),tap=()=>{jump=beats.find(b=>b>t+.12)??t};st.addEventListener('pointerdown',tap);
   const f=n=>{const dt=last?Math.min(.05,(n-last)/1000):0;last=n;t+=dt;if(jump>t)t=Math.min(jump,t+dt*9);if(draw(t)===false){st.removeEventListener('pointerdown',tap);res();return}requestAnimationFrame(f)};requestAnimationFrame(f)})}
-const fit=(c,d=Math.min(devicePixelRatio||1,2))=>{c.width=innerWidth*d;c.height=innerHeight*d;return d};
+const fit=(c,w=innerWidth,h=innerHeight)=>{const d=Math.min(devicePixelRatio||1,2);c.width=Math.round(w*d);c.height=Math.round(h*d);c.style.width=w+'px';c.style.height=h+'px';return d};
+/* キーボードが引っこんで、画面の高さが落ち着くまで待つ(iPhoneは画面ごと縮むので、途中で測ると狂う) */
+const settle=async typing=>{const H=()=>innerHeight+'/'+Math.round(window.visualViewport?.height||0),t0=performance.now(),h0=innerHeight;let h=H(),q=t0;for(;;){await wait(50);const n=performance.now(),k=H();if(k!==h){h=k;q=n}const vv=window.visualViewport,up=vv&&vv.scale<1.05&&vv.height<innerHeight*.85,grew=innerHeight>h0+60||innerHeight>=tall*.95&&n-t0>330;if(n-q>160&&!up&&(!typing||grew||n-t0>900)||n-t0>1600)return}};
+/* 見せている途中で画面の大きさが変わったら、比率を保ったまま合わせる */
+let unlock=null;const lock=e=>{unlock?.();const w=innerWidth,h=innerHeight;e.style.cssText+=`;right:auto;bottom:auto;width:${w}px;height:${h}px;transform-origin:0 0`;const f=()=>{const W=innerWidth,H=innerHeight,k=W!==w?Math.min(W/w,H/h):Math.max(H/h,1);e.style.transform=k===1&&H===h?'':`translate(${(W-w*k)/2}px,${(H-h*k)/2}px) scale(${k})`};addEventListener('resize',f);unlock=()=>removeEventListener('resize',f)};
 
 /* フクロウ */
 const BX=600,BY=424,SL=545,SR=690;   // くちばしと肩の位置
@@ -159,33 +164,34 @@ function owl(g,x,y,width,ph,tilt,W,Bd,letter,lw,sw,dip=9){
 const whoosh=v=>snd(()=>noise(0,.42,420,v));
 
 /* 聞きに来る */
+let tall=innerHeight,wideW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wideW){wideW=innerWidth;tall=innerHeight}else tall=Math.max(tall,innerHeight)});
 $('f').addEventListener('submit',e=>{e.preventDefault();if(busy)return;snd(()=>{});
   const m=empty();
   if(m){$('wax').animate({transform:['none','translateX(-9px) rotate(-3deg)','translateX(8px) rotate(3deg)','translateX(-4px) rotate(-1deg)','none']},still?1:420);$(m).focus();return}
-  busy=true;document.activeElement?.blur();ask();
+  busy=true;const typing=/^(name|insta|body)$/.test(document.activeElement?.id||'')||innerHeight<tall*.85;document.activeElement?.blur();ask(typing);
 });
-async function ask(){
-  const vv=window.visualViewport;if(vv&&vv.height<innerHeight*.85)await wait(350);
+async function ask(typing){
+  await settle(typing);
   frames();snd(loadVoice);await Promise.all(['owl_wing','owl_body','ask4'].map(n=>P[n].decode().catch(()=>{})));
-  const box=$('ask'),cv=$('sky'),g=cv.getContext('2d'),d=fit(cv),VW=innerWidth,VH=innerHeight,cw=Math.min(VW*.88,400,VH*.53),S=Math.min(VW*1.24,620),by=Math.max(VH*.25,S*.21),W=shade(P.owl_wing,'#2a1a1018'),Bd=shade(P.owl_body,'#2a1a1010');
-  box.style.setProperty('--cw',cw+'px');box.style.setProperty('--ct',by-9*S/1272+'px');box.showModal();requestAnimationFrame(()=>more());$('dim').animate({opacity:[0,1]},{duration:still?1:700,fill:'forwards'});
+  const box=$('ask'),cv=$('sky'),g=cv.getContext('2d');let d,VW,VH,cw,S,by;const lay=()=>{d=fit(cv);VW=innerWidth;VH=innerHeight;cw=Math.min(VW*.88,400,VH*.53);S=Math.min(VW*1.24,620);by=Math.max(VH*.25,S*.21);if(by+cw*1.2516>VH-6)by=Math.max(S*.12,VH-6-cw*1.2516);box.style.setProperty('--cw',cw+'px');box.style.setProperty('--ct',by-9*S/1272+'px')};lay();const W=shade(P.owl_wing,'#2a1a1018'),Bd=shade(P.owl_body,'#2a1a1010');
+  box.showModal();box.focus({preventScroll:true});requestAnimationFrame(()=>more());$('dim').animate({opacity:[0,1]},{duration:still?1:700,fill:'forwards'});
   /* 名前とIDを札に書き入れる。そこを押せば直せる */
   const cd=document.createElement('canvas'),q=cd.getContext('2d'),fam=getComputedStyle(document.body).fontFamily;cd.width=P.ask4.naturalWidth;cd.height=P.ask4.naturalHeight;q.drawImage(P.ask4,0,0);q.textAlign='center';q.fillStyle='#3a1d12';q.globalAlpha=.93;
   [[val('name'),460],['@'+handle(),564]].forEach(([w,y])=>{let z=62;do q.font=`600 ${z}px ${fam}`;while(q.measureText(w).width>640&&(z-=2)>14);q.fillText(w,544,y)});
   $('fixn').setAttribute('aria-label',val('name')+' 名前を直す');$('fixi').setAttribute('aria-label','@'+handle()+' インスタを直す');let fix=null;const R=$('read'),cardEl=$('card'),more=()=>R.classList.toggle('more',R.scrollHeight-R.scrollTop-R.clientHeight>4);R.textContent=B.value.trim();R.scrollTop=0;R.onscroll=more;
-  let t=0,last=0,bye=0,ans=null,flaps=-1;setTimeout(prepare,still?0:1300);
+  let t=0,last=0,bye=0,ans=null,flaps=-1;const pt=setTimeout(prepare,still?0:1300);
   const pick=v=>{if(ans!==null||t<.5)return;ans=v;bye=t;snd(()=>noise(0,.12,1500,.2));$('dim').animate({opacity:[1,0]},{duration:still?1:700,delay:still?0:180,fill:'forwards'})};
   const mend=i=>{if(ans!==null||t<.5)return;ans=0;fix=i;box.close();$(i).focus();const e=$(i).value.length;$(i).setSelectionRange(e,e)};$('fixn').onclick=()=>mend('name');$('fixb').onclick=R.onclick=()=>mend('body');R.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();mend('body')}};$('fixi').onclick=()=>mend('insta');$('yet').onclick=()=>mend('name');$('go').onclick=()=>pick(1);box.oncancel=e=>{e.preventDefault();pick(0)};
   await new Promise(res=>{const f=n=>{const dt=last?Math.min(.05,(n-last)/1000):0;last=n;t+=dt;if(still)t=Math.max(t,2);
     const a=out(t/1.15),b=ans===null?0:ez((t-bye-.12)/.62)**1.5,ph=t*6.6+1.2,bob=Math.sin(ph+.5)*5*a,press=ans===1?1-.05*Math.sin(Math.PI*Math.min(1,(t-bye)/.2)):1;
-    g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,VW,VH);
+    if(VW!==innerWidth||VH!==innerHeight){lay();more()}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,VW,VH);
     const ox=VW/2+(1-a)*VW*.12,oy=mix(-VH*.75,by,a)+(still?0:bob)-b*VH*1.25,oz=S*mix(1.5,1,a)*(1+b*.25),tl=(1-a)*-.12+b*.08,sw=still?0:Math.sin(t*2.3)*.016+(1-a)*.16-b*.12,dk=9*oz/1272;
     owl(g,ox,oy,oz,still?.6:ph,tl,W,Bd,cd,cw*1272/S*press,sw);
     cardEl.style.transform=`translate(${ox-VW/2+Math.sin(tl)*dk}px,${oy-by+9*S/1272-Math.cos(tl)*dk}px) rotate(${tl+sw}rad) scale(${press*oz/S})`;
     const k=Math.floor(ph/6.283);if(k>flaps){flaps=k;if(!still)whoosh(b?.45:.22*(1.3-a*.7))}
     if(ans!==null&&(b>=1||still||fix))res();else requestAnimationFrame(f)};requestAnimationFrame(f)});
   if(box.open)box.close();g.clearRect(0,0,cv.width,cv.height);
-  if(ans)run();else{ready3=null;busy=false;$('dim').getAnimations().forEach(a=>a.cancel());if(!fix)$('wax').focus({preventScroll:true})}
+  if(ans)run();else{clearTimeout(pt);ready3?.then(p=>p?.R?.gl.getExtension('WEBGL_lose_context')?.loseContext());ready3=null;busy=false;$('dim').getAnimations().forEach(a=>a.cancel());if(!fix)$('wax').focus({preventScroll:true})}
 }
 
 /* 書いた便箋を一枚の絵にする。折り返しは画面とまったく同じ位置に置く */
@@ -200,7 +206,7 @@ async function letterTexture(){
   await P.may.decode().catch(()=>{});{const r=$('may').getBoundingClientRect(),w=$('may').offsetWidth;g.save();g.translate(r.left+r.width/2,r.top+r.height/2);g.rotate(-Math.PI/180);g.drawImage(P.may,-w/2,-12,w,w*96/992);g.restore()}
   const L=box($('letter')),b=B.getBoundingClientRect(),m=document.createElement('div'),cs=getComputedStyle(B);m.textContent=B.value;m.style.cssText=`position:fixed;left:${b.left}px;top:${b.top-B.scrollTop}px;width:${B.clientWidth}px;box-sizing:border-box;padding:${cs.padding};font:${cs.font};line-height:34px;white-space:pre-wrap;overflow-wrap:break-word;visibility:hidden;letter-spacing:${cs.letterSpacing}`;document.body.append(m);
   g.save();g.beginPath();g.rect(L.left,L.top,L.width,L.height);g.clip();g.strokeStyle='#9d7a5a99';g.lineWidth=1;for(let y=b.top-(B.scrollTop%34)+33.5;y<b.bottom;y+=34){g.beginPath();g.moveTo(b.left,y);g.lineTo(b.right,y);g.stroke()}
-  g.fillStyle=getComputedStyle(document.body).color;const n=m.firstChild,rg=document.createRange();let i=0;for(const ch of B.value){if(ch.trim()){rg.setStart(n,i);rg.setEnd(n,i+ch.length);const r=rg.getClientRects()[0];if(r&&r.bottom>b.top&&r.top<b.bottom)g.fillText(ch,r.left,r.top+r.height/2+1)}i+=ch.length}g.restore();m.remove();
+  g.fillStyle=getComputedStyle(document.body).color;const n=m.firstChild,rg=document.createRange();let i=0;for(const ch of B.value){if(ch.trim()){rg.setStart(n,i);rg.setEnd(n,i+ch.length);const r=[...rg.getClientRects()].filter(q=>q.width>.5).pop();if(r&&r.bottom>b.top&&r.top<b.bottom)g.fillText(ch,r.left,r.top+r.height/2+1)}i+=ch.length}g.restore();m.remove();
   return{tex:c,rect:ink};
 }
 
@@ -236,10 +242,11 @@ function camera(VW,VH,tilt,zoom,cy,F=1150){ // 机の座標は画面の中心が
 // 答えを待つあいだに、便箋の絵と机を用意しておく
 let ready3=null;async function prepare(){if(still)return null;return ready3??=(async()=>{try{await Promise.all(['sheet2','back','desk','env_back','env_front','env_flap','env_flapin'].map(n=>P[n].decode().catch(()=>{})));const L=await letterTexture(),c=document.createElement('canvas');c.id='desk3';c.setAttribute('aria-hidden','true');c.width=innerWidth;fit(c);const R=desk3d(c,L.tex);if(R){$('desk3').replaceWith(c)}return R&&{R,L,VW:innerWidth}}catch(e){console.warn(e);return null}})()}
 async function run(){
-  const st=$('stage'),sent=send().then(()=>1,()=>0),pre=await prepare();ready3=null;
-  const VW=innerWidth,VH=innerHeight,ok=pre&&pre.VW===VW,R=ok?pre.R:null,Lx=ok?pre.L:null,cv=$('desk3'),fr=$('close');
+  const st=$('stage'),sent=send().then(()=>1,()=>0),pre=await prepare();ready3=null;lock(st);document.documentElement.style.overflow='hidden';document.querySelector('main').inert=true;
+  const VW=innerWidth,VH=innerHeight,ok=pre&&pre.VW===VW,now=$('ink').getBoundingClientRect(),R=ok?pre.R:null,Lx=ok?pre.L:null,cv=$('desk3'),fr=$('close');
   st.hidden=false;show($('sky2'),0);show(fr,0);show(cv,!!R);st.classList.remove('night');
-  if(R){const{gl,u,T,bind,strip,bend}=R,r=Lx.rect,W0=r.width,H0=r.height,X0=r.left+W0/2-VW/2,Y0=VH/2-(r.top+H0/2);
+  if(R)fit(cv,VW,VH);
+  if(R){const{gl,u,T,bind,strip,bend}=R,r=now,W0=r.width,H0=r.height,X0=r.left+W0/2-VW/2,Y0=VH/2-(r.top+H0/2);
     const ew=Math.min(VW*.86,380,VH*.62),eh=ew*.68,k=ew*.92/W0,big=Math.min(k*1.12,VH*.84/H0),ey=-VH*.04;let snds=[[.5,()=>noise(0,.5,2900,.3)],[1.2,()=>noise(0,.5,2600,.3)],[2.4,()=>noise(0,.45,1900,.24)],[2.95,()=>noise(0,.22,2200,.28)]];
     await clock([2.1,2.95,4.15],t=>{gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
       while(snds.length&&t>=snds[0][0]){const s=snds.shift();snd(s[1])}
@@ -264,7 +271,8 @@ async function run(){
       if(t>3.8){show(fr,1);if(!fr.width||fr.dataset.f!=='1'){sizeClose();fr.dataset.f='1'}closeDraw(0);fr.style.opacity=sp(t,3.8,4.13)}
       return t<4.15});
   }
-  if(!await sent){st.hidden=true;$('msg').textContent='送れませんでした。もう一度お願いします';busy=false;return}
+  if(!await sent){st.hidden=true;document.documentElement.style.overflow='';document.querySelector('main').inert=false;$('wax').focus({preventScroll:true});$('msg').textContent='送れませんでした。もう一度お願いします';$('msg').scrollIntoView({block:'center'});busy=false;return}
+  try{localStorage.removeItem('tegami4')}catch{}   // 届いたら下書きを消す。二通目を防ぐ
   show(fr,1);sizeClose();fr.style.opacity=1;fr.dataset.f='';await press();await fly();
   $('say').textContent='お手紙受け取ったよ';st.focus({preventScroll:true});try{localStorage.removeItem('tegami4')}catch{}
   if(!LIVE)st.onclick=()=>location.reload();
@@ -272,7 +280,7 @@ async function run(){
 
 /* 寄り。蝋が落ちて、自分の指で押す */
 const E0=0,A0=15,HOVER=20,END=38,LIFT=39,DONE=47;
-function sizeClose(){const c=$('close'),d=Math.min(devicePixelRatio||1,2);c.width=c.offsetWidth*d;c.height=c.offsetHeight*d}
+function sizeClose(){const c=$('close'),d=Math.min(devicePixelRatio||1,2);c.style.width=Math.min(stage.offsetWidth,stage.offsetHeight*.62)+'px';c.width=c.offsetWidth*d;c.height=c.offsetHeight*d}
 function closeDraw(x){const c=$('close'),g=c.getContext('2d'),F=frames(),put=(i,a)=>{const m=F[i];if(!m?.naturalWidth)return;const s=Math.max(c.width/m.naturalWidth,c.height/m.naturalHeight),w=m.naturalWidth*s,h=m.naturalHeight*s;g.globalAlpha=a;g.drawImage(m,(c.width-w)/2,(c.height-h)*.55,w,h)},i=Math.floor(x),q=x-i;const hop=(i>=10&&i<15)||i>=42;put(hop?Math.min(DONE,Math.round(x)):i,1);if(!hop&&q>.02&&i<DONE)put(i+1,q);g.globalAlpha=1}
 let sq;function squish(){const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*.96+(Math.random()*2-1)*.04;d[i]=l*6*(.6+.4*Math.sin(i/ac.sampleRate*47+3*Math.sin(i/ac.sampleRate*13)))}const s=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;s.loop=true;q.type='bandpass';q.Q.value=1.2;v.gain.value=0;s.connect(q).connect(v).connect(ac.destination);s.start();return{q,v,s}}
 async function press(){
@@ -284,7 +292,7 @@ async function press(){
     if(mode==='pour'){f+=dt*(f<10?11:19);if(f>=A0){f=A0;mode='wait';t0=n}}
     if(mode==='wait'&&!still)f=A0+1.05-1.05*Math.cos((n-t0)/620);
     if(mode==='fall'){f+=dt*26;if(f>=HOVER){f=HOVER;mode='push';snd(()=>tone(0,190,90,.07,.25));navigator.vibrate?.(12)}}
-    if(mode==='wait'&&!still&&n-t0>9000)mode='fall';   // 触らない人の分は、ゆっくり自分で下りる
+    if(mode==='wait'&&n-(t0||=n)>9000)mode='fall';   // 触らない人の分は、ゆっくり自分で下りる
     if(mode==='push'&&(down||still||n-rel>420)){const p=(f-HOVER)/(END-HOVER);v=1.35-1.05*p;f=Math.min(END,f+dt*v*17);if(f>=END&&!full){full=n;navigator.vibrate?.(35);snd(()=>tone(0,120,42,.26,.7))}}
     if(mode==='push'&&full&&(!down||n-full>650)&&n-full>160){mode='lift';f=LIFT;full=0;snd(()=>tone(0,260,520,.09,.12))}
     if(mode==='lift'){f+=dt*(9+(f-LIFT)*2.4);if(f>=DONE){f=DONE;mode='done';t0=n}}
@@ -296,7 +304,7 @@ async function press(){
 
 /* 赤い月へ */
 async function fly(){
-  const st=$('stage'),cv=$('sky2'),fr=$('close');show(cv,1);const dpr=fit(cv),g=cv.getContext('2d'),VW=innerWidth,VH=innerHeight,m=$('moon');st.classList.add('night');
+  const st=$('stage'),cv=$('sky2'),fr=$('close');show(cv,1);const VW=st.offsetWidth,VH=st.offsetHeight,dpr=fit(cv,VW,VH),g=cv.getContext('2d'),m=$('moon');st.classList.add('night');
   const l=document.createElement('canvas');l.width=1000;l.height=680;const q=l.getContext('2d');q.drawImage(P.env_front,0,0,1000,680);q.drawImage(P.env_flap,0,0,1000,424);q.shadowColor='#2a0a0499';q.shadowBlur=10;q.shadowOffsetY=7;q.drawImage(P.mark,500-190,680*.62-190,380,380);
   const N='#0a0b1ae8',W2=shade(P.owl_wing,N),B2=shade(P.owl_body,N),L2=shade(l,'#1a142094'),W1=shade(P.owl_wing,'#1a1f4a30'),B1=shade(P.owl_body,'#1a1f4a20');
   const flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.7+Math.random()**3*2.6,p:Math.random()*7})),ew=Math.min(VW*.86,380,VH*.62),mx=VW/2,my=VH*.34,mr=m.offsetWidth/2,S=Math.min(VW*1.18,600),lw=ew*.5,gy=VH*.46;
